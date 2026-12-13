@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Schnarchen">
+<meta name="theme-color" content="#140c1d">
+<title>Schnarch-Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#140c1d;--pan:#20152c;--line:#3a2b4a;--ink:#f1e9f7;--mut:#a998ba;--acc:#ff7a59;--ok:#8fd3c1}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:720px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1,h2{font-family:Outfit,system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,8vw,48px)}
+h2{font-size:22px;margin:32px 0 12px}
+p{margin:8px 0}
+.mut{color:var(--mut)}
+.sm{font-size:14px}
+button,.btn{font:600 16px Inter,system-ui,sans-serif;min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);border-color:var(--acc);color:#1b0d10}
+.view{display:none}.view.on{display:block}
+.hero{display:grid;place-items:center;padding:40px 0 24px;text-align:center}
+.big{width:min(62vw,260px);aspect-ratio:1;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ff9b7f,var(--acc));color:#1b0d10;font:700 26px Outfit,sans-serif;box-shadow:0 0 0 14px #ff7a5922,0 0 0 30px #ff7a590f}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+label{display:block;margin:14px 0 4px;font-weight:600}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sp{flex:1}
+.nl{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.nl:first-child{border-top:0}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.ring{width:min(70vw,280px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;margin:28px auto;border:2px solid var(--line);position:relative}
+.ring b{font:700 clamp(40px,12vw,56px)/1 Outfit,sans-serif}
+.lvl{position:absolute;inset:-2px;border-radius:50%;border:6px solid var(--acc);opacity:0;transition:opacity .15s}
+.stat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:center}
+.stat div{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:12px 6px}
+.stat b{display:block;font:700 22px Outfit,sans-serif}
+.warn{border-color:var(--acc);color:#ffd2c5}
+#dark{position:fixed;inset:0;background:#000;z-index:9;display:none;place-items:center;text-align:center;color:#3d3542}
+#dark.on{display:grid}
+#dark b{font:500 64px Outfit,sans-serif;display:block}
+.tl{position:relative;margin:18px 0 6px}
+.tl canvas{display:block;width:100%;height:130px}
+.tl .ph{position:absolute;top:0;height:110px;min-width:10px;background:#ff7a5940;border:0;border-left:2px solid var(--acc);border-radius:0;padding:0;min-height:0}
+.tl .ph.sel{background:#ff7a5999}
+.tl .ph.tk{background:#8fd3c140;border-left-color:var(--ok);top:auto;bottom:20px;height:60px}
+.tl .ph.tk.sel{background:#8fd3c199}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:8px;background:#ff7a5926;color:var(--acc)}
+.tag.tk{background:#8fd3c126;color:var(--ok)}
+.pl.sel.tk{background:#8fd3c114}
+.hrs{position:relative;height:20px;font-size:13px;color:var(--mut)}
+.hrs span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.pl{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.pl.sel{background:#ff7a5914;margin:0 -16px;padding:12px 16px}
+.pl .t{font:700 20px Outfit,sans-serif;width:64px}
+.pl button{width:48px;padding:0}
+.pl a{width:48px;padding:0}
+.sum b{color:var(--acc)}
+dialog{background:var(--pan);color:var(--ink);border:1px solid var(--line);border-radius:16px;max-width:340px}
+dialog::backdrop{background:#000a}
+svg{width:20px;height:20px;fill:currentColor}
+@media(prefers-reduced-motion:reduce){.lvl{transition:none}}
+</style>
+</head>
+<body>
+<main>
+
+<section id="home" class="view on">
+  <h1>Schnarch-Tracker</h1>
+  <p class="mut">Hört die Nacht über mit, speichert nur Schnarch- und Sprechphasen und zeigt dir morgens, wie lange du geschnarcht und wann du im Schlaf gesprochen hast.</p>
+  <div class="hero"><button id="go" class="big">Nacht starten</button></div>
+  <div id="env" class="card warn" hidden></div>
+  <div class="card sm mut">iPhone mit dem Mikrofon nach oben neben das Kopfkissen legen (ca. 0,5–1 m), Ladekabel dran, Display nicht sperren. Das Display bleibt automatisch an und wird nach 15 s schwarz. Helligkeit im Kontrollzentrum ganz runter drehen.</div>
+
+  <h2>Letzte Nächte</h2>
+  <div class="card" id="nights"><p class="mut">Noch keine Aufnahme.</p></div>
+
+  <h2>Einstellungen</h2>
+  <div class="card">
+    <label for="thr">Empfindlichkeit: <span id="thrV"></span></label>
+    <input id="thr" type="range" min="5" max="20" step="1">
+    <p class="sm mut">Wie viel lauter als das Grundrauschen ein Geräusch sein muss. Kleiner = empfindlicher.</p>
+    <label for="low">Tieftonanteil: <span id="lowV"></span></label>
+    <input id="low" type="range" min="30" max="80" step="5">
+    <p class="sm mut">Schnarchen liegt überwiegend unter 500 Hz. Höher = filtert Sprache, Rascheln und Hupen strenger aus.</p>
+    <label for="talk">Sprecherkennung: <span id="talkV"></span></label>
+    <input id="talk" type="range" min="5" max="40" step="1">
+    <p class="sm mut">Anteil heller Klanganteile (1–4 kHz), ab dem ein Geräusch als Sprache gilt. Kleiner = erkennt auch leises Murmeln, höher = weniger Fehlalarme.</p>
+    <label for="clip">Max. Aufnahmelänge je Phase: <span id="clipV"></span></label>
+    <input id="clip" type="range" min="30" max="300" step="30">
+  </div>
+</section>
+
+<section id="rec" class="view">
+  <div class="row"><h1 class="sp">Aufnahme läuft</h1></div>
+  <p class="mut" id="since"></p>
+  <div class="ring"><div class="lvl" id="lvl"></div><div><b id="el">0:00</b><div class="mut sm">Laufzeit</div></div></div>
+  <div class="stat">
+    <div><b id="sn">0 s</b><span class="sm mut">Geschnarcht</span></div>
+    <div><b id="np">0</b><span class="sm mut">Phasen</span></div>
+    <div><b id="nt">0</b><span class="sm mut">Sprechphasen</span></div>
+    <div><b id="db">–</b><span class="sm mut">dB über Ruhe</span></div>
+  </div>
+  <p id="st" class="mut" style="text-align:center;margin-top:16px">Kalibriere Grundrauschen …</p>
+  <div id="wlw" class="card warn sm" hidden></div>
+  <div class="row" style="justify-content:center;margin-top:20px">
+    <button id="dim">Display schwarz</button>
+    <button id="stop" class="pri">Aufwachen &amp; auswerten</button>
+  </div>
+</section>
+
+<section id="night" class="view">
+  <div class="row"><button id="back">‹ Übersicht</button><span class="sp"></span><button id="delN">Löschen</button></div>
+  <p class="mut" id="nDate" style="margin-top:20px"></p>
+  <h1 class="sum" id="nHead"></h1>
+  <p id="nSub" class="mut"></p>
+  <div class="tl" id="tl"><canvas id="cv"></canvas></div>
+  <div class="hrs" id="hrs"></div>
+  <p class="sm mut">Orange = Schnarchen, Türkis = Sprechen im Schlaf. Markierung antippen zum Anhören. Graue Balken = Lautstärke der Nacht.</p>
+  <h2>Phasen der Nacht</h2>
+  <div class="card" id="phases"></div>
+  <audio id="au" preload="none"></audio>
+</section>
+
+</main>
+
+<div id="dark"><div><b id="clk"></b>Aufnahme läuft · antippen</div></div>
+<dialog id="dlg"><p id="dlgT"></p><div class="row" style="justify-content:flex-end"><button id="dlgN">Abbrechen</button><button id="dlgY" class="pri">Löschen</button></div></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const clock=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const dur=s=>{s=Math.round(s);if(s<60)return s+' s';const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return h?h+' h '+pad(m)+' min':m+' min '+pad(r)+' s'};
+const day=t=>new Date(t).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+
+/* ---------- settings ---------- */
+let S={thr:10,low:55,talk:15,clip:120};
+try{Object.assign(S,JSON.parse(localStorage.getItem('st.cfg')||'{}'))}catch(e){}
+const saveS=()=>{try{localStorage.setItem('st.cfg',JSON.stringify(S))}catch(e){}};
+const bindR=(id,fmt)=>{const el=$('#'+id),v=$('#'+id+'V');el.value=S[id];v.textContent=fmt(S[id]);el.oninput=()=>{S[id]=+el.value;v.textContent=fmt(S[id]);saveS()}};
+bindR('thr',v=>v+' dB');bindR('low',v=>v+' %');bindR('talk',v=>v+' %');bindR('clip',v=>dur(v));
+
+/* ---------- storage (IndexedDB) ---------- */
+const dbp=new Promise((res,rej)=>{const r=indexedDB.open('schnarch',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('nights',{keyPath:'id'});d.createObjectStore('clips')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const op=async(st,mode,fn)=>{const d=await dbp;return new Promise((res,rej)=>{const t=d.transaction(st,mode),r=fn(t.objectStore(st));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})};
+const putN=n=>op('nights','readwrite',s=>s.put(n));
+const allN=()=>op('nights','readonly',s=>s.getAll());
+const getN=id=>op('nights','readonly',s=>s.get(id));
+const putC=(k,b)=>op('clips','readwrite',s=>s.put(b,k));
+const getC=k=>op('clips','readonly',s=>s.get(k));
+const delC=k=>op('clips','readwrite',s=>s.delete(k));
+const delN=id=>op('nights','readwrite',s=>s.delete(id));
+navigator.storage?.persist?.();
+
+/* ---------- views ---------- */
+const show=v=>{for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id===v);scrollTo(0,0)};
+
+async function home(){
+  show('home');
+  const ns=(await allN()).filter(n=>n.end).sort((a,b)=>b.start-a.start);
+  const box=$('#nights');
+  if(!ns.length){box.innerHTML='<p class="mut">Noch keine Aufnahme.</p>';return}
+  const mx=Math.max(60,...ns.map(n=>n.sec||0));
+  box.innerHTML=ns.map(n=>`<div class="nl" data-id="${n.id}"><div class="sp"><div><b>${day(n.start)}</b></div><div class="sm mut">${clock(n.start)}–${clock(n.end)} · ${n.phases.length} Schnarchphasen · ${(n.talks||[]).length}× gesprochen</div><div class="bar"><i style="width:${(n.sec||0)/mx*100}%"></i></div></div><b>${dur(n.sec||0)}</b></div>`).join('');
+}
+$('#nights').onclick=e=>{const r=e.target.closest('.nl');if(r)openN(+r.dataset.id)};
+
+const env=[];
+if(!window.isSecureContext)env.push('Diese Seite läuft nicht über HTTPS – Safari gibt das Mikrofon nur auf https://-Seiten frei.');
+if(!navigator.mediaDevices?.getUserMedia)env.push('Dieser Browser bietet keinen Mikrofonzugriff an.');
+if(!('wakeLock' in navigator))env.push('Wake Lock fehlt: Stell unter Einstellungen → Anzeige &amp; Helligkeit → Automatische Sperre auf „Nie“.');
+if(env.length){$('#env').hidden=false;$('#env').innerHTML=env.join('<br>')}
+
+/* ---------- recording engine ---------- */
+const WK=`class P extends AudioWorkletProcessor{constructor(o){super();this.f=o.processorOptions.f;this.b=new Float32Array(2048);this.n=0;this.a=0;this.c=0}
+process(i){const x=i[0]&&i[0][0];if(!x)return true;for(let k=0;k<x.length;k++){this.a+=x[k];if(++this.c===this.f){this.b[this.n++]=this.a/this.f;this.a=0;this.c=0;if(this.n===2048){this.port.postMessage(this.b.slice());this.n=0}}}return true}}
+registerProcessor('cap',P);`;
+
+let R=null; // running state
+
+async function start(){
+  let stream;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  }catch(e){alertBox('Kein Mikrofonzugriff: '+e.message);return}
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  await ctx.resume();
+  const f=Math.max(1,Math.round(ctx.sampleRate/12000)),rate=Math.round(ctx.sampleRate/f);
+  await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WK],{type:'text/javascript'})));
+  const src=ctx.createMediaStreamSource(stream);
+  const an=ctx.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=0;
+  const node=new AudioWorkletNode(ctx,'cap',{processorOptions:{f}});
+  const mute=ctx.createGain();mute.gain.value=0;
+  src.connect(an);src.connect(node);an.connect(mute);node.connect(mute);mute.connect(ctx.destination);
+
+  const now=Date.now();
+  R={ctx,stream,an,node,rate,
+    td:new Float32Array(an.fftSize),fd:new Float32Array(an.frequencyBinCount),
+    hz:ctx.sampleRate/an.fftSize,
+    ring:new Float32Array(rate*4),rp:0,cap:null,
+    hist:new Float32Array(1800),hn:0,floor:null,tick:0,
+    ev:null,ch:null,tk:null,tcap:null,wasUp:false,bucket:{mx:0,sn:false,tk:false,t:now},
+    night:{id:now,start:now,end:null,sec:0,lv:[],sn:[],tk:[],phases:[],talks:[],gaps:[]},
+    wl:null,lastSave:now,dimT:null};
+  node.port.onmessage=e=>onPcm(e.data);
+  ctx.onstatechange=()=>{if(R&&ctx.state!=='running'){R.night.gaps.push(Date.now());ctx.resume().catch(()=>{});status('Audio unterbrochen – bitte Display antippen',true)}};
+  stream.getAudioTracks()[0].onended=()=>status('Mikrofon wurde getrennt',true);
+  await putN(R.night);
+  await lock();
+  R.iv=setInterval(analyse,100);
+  R.uv=setInterval(ui,1000);
+  $('#since').textContent='Seit '+clock(now)+' Uhr · '+day(now);
+  show('rec');ui();
+  R.dimT=setTimeout(()=>dark(true),15000);
+}
+
+async function lock(){
+  const w=$('#wlw');
+  if(!('wakeLock' in navigator)){w.hidden=false;w.textContent='Wake Lock nicht verfügbar – Automatische Sperre in den iOS-Einstellungen auf „Nie“ stellen.';return}
+  try{R.wl=await navigator.wakeLock.request('screen');w.hidden=true;R.wl.onrelease=()=>{}}
+  catch(e){w.hidden=false;w.textContent='Display-Sperre konnte nicht verhindert werden ('+e.message+'). Automatische Sperre auf „Nie“ stellen.'}
+}
+document.addEventListener('visibilitychange',()=>{if(R&&document.visibilityState==='visible'){lock();R.ctx.resume().catch(()=>{})}});
+
+function onPcm(b){
+  const r=R.ring,n=r.length;
+  for(let i=0;i<b.length;i++){r[R.rp]=b[i];R.rp=(R.rp+1)%n}
+  for(const c of [R.cap,R.tcap])if(c&&c.len<S.clip*R.rate){c.chunks.push(b);c.len+=b.length}
+}
+function preRoll(){
+  const r=R.ring,n=r.length,pre=new Float32Array(n);
+  for(let i=0;i<n;i++)pre[i]=r[(R.rp+i)%n];
+  return {chunks:[pre],len:n};
+}
+function startCap(){R.cap=preRoll()}
+const talking=()=>R.tk&&R.tk.sf>=5&&R.tk.syl>=3;
+
+function analyse(){
+  const t=Date.now(),an=R.an;
+  an.getFloatTimeDomainData(R.td);
+  let s=0;for(const v of R.td)s+=v*v;
+  const db=20*Math.log10(Math.sqrt(s/R.td.length)+1e-9);
+  an.getFloatFrequencyData(R.fd);
+  const b0=Math.round(60/R.hz),b1=Math.round(500/R.hz),b2=Math.round(4000/R.hz),b3=Math.round(1000/R.hz);
+  let lo=0,to=0,hi=0;
+  for(let i=b0;i<b2;i++){const p=10**(R.fd[i]/10);to+=p;if(i<b1)lo+=p;if(i>=b3)hi+=p}
+  const ratio=to>0?lo/to:0,hr=to>0?hi/to:0;
+  R.hist[R.hn++%R.hist.length]=db;R.tick++;
+  if(R.tick%50===0||R.floor===null&&R.tick>=30){
+    const h=Array.from(R.hist.subarray(0,Math.min(R.hn,R.hist.length))).sort((a,b)=>a-b);
+    R.floor=h[Math.floor(h.length*.2)];
+  }
+  if(R.floor===null)return;
+  const above=db-R.floor;
+  R.above=above;
+  const act=above>S.thr&&ratio>S.low/100;
+  talk(t,above>S.thr&&hr>S.talk/100,above);
+
+  if(act){if(!R.ev)R.ev={s:t,pk:above,gap:0};else{R.ev.gap=0;R.ev.pk=Math.max(R.ev.pk,above)}}
+  else if(R.ev&&++R.ev.gap>2){const e=R.ev;R.ev=null;e.e=t-e.gap*100;e.d=(e.e-e.s)/1000;onEvent(e)}
+  if(R.ev&&t-R.ev.s>5000)R.ev.long=true;
+
+  const ch=R.ch;
+  if(ch&&t-ch.ev.at(-1).e>(ch.ok?20000:12000))endChain();
+
+  const bk=R.bucket;bk.mx=Math.max(bk.mx,above);if(R.ch?.ok)bk.sn=true;if(talking())bk.tk=true;
+  if(t-bk.t>=30000){pushBucket();R.bucket={mx:0,sn:false,tk:false,t}}
+  if(t-R.lastSave>60000){R.lastSave=t;putN(R.night)}
+}
+
+function pushBucket(){const b=R.bucket,n=R.night;n.lv.push(Math.max(0,Math.round(b.mx)));n.sn.push(b.sn?1:0);n.tk.push(b.tk?1:0)}
+
+/* Sprechen: helle Klanganteile (Konsonanten, Formanten) + Silbenrhythmus.
+   Wortpausen bis 2,5 s gehören zur selben Phase. */
+function talk(t,sp,above){
+  const up=above>S.thr;
+  if(R.tk&&up&&!R.wasUp)R.tk.syl++;
+  R.wasUp=up;
+  if(sp){
+    if(!R.tk){R.tk={s:t,last:t,sf:0,syl:1,pk:above};R.tcap=preRoll()}
+    R.tk.last=t;R.tk.sf++;R.tk.pk=Math.max(R.tk.pk,above);
+  }
+  if(R.tk&&t-R.tk.last>2500)endTalk();
+}
+async function endTalk(){
+  const k=R.tk,cap=R.tcap;R.tk=null;R.tcap=null;
+  if(!k||k.last-k.s<800||k.sf<5||k.syl<3)return;
+  const id=R.night.id+'-t'+k.s;
+  R.night.talks.push({id,s:k.s,e:k.last+100,sec:k.sf/10,syl:k.syl,pk:Math.round(k.pk)});
+  if(cap)await putC(id,wav(cap.chunks,cap.len,R.rate));
+  await putN(R.night);
+}
+
+function onEvent(e){
+  if(e.long||e.d<0.3)return;
+  if(talking())return;
+  const ch=R.ch;
+  if(!ch){R.ch={ev:[e],ok:false};startCap();return}
+  const gap=(e.s-ch.ev.at(-1).s)/1000;
+  if(gap<1.5){const l=ch.ev.at(-1);l.e=e.e;l.d+=e.d;l.pk=Math.max(l.pk,e.pk);return}
+  if(gap<=12){ch.ev.push(e);if(!ch.ok&&ch.ev.length>=3)ch.ok=true;return}
+  endChain();R.ch={ev:[e],ok:false};startCap();
+}
+
+async function endChain(){
+  const ch=R.ch,cap=R.cap;R.ch=null;R.cap=null;
+  if(!ch||!ch.ok)return;
+  const ev=ch.ev,id=R.night.id+'-'+ev[0].s;
+  const p={id,s:ev[0].s,e:ev.at(-1).e,sec:ev.reduce((a,x)=>a+x.d,0),n:ev.length,pk:Math.round(Math.max(...ev.map(x=>x.pk))),pre:cap?cap.chunks[0].length/R.rate:0};
+  R.night.phases.push(p);
+  R.night.sec=R.night.phases.reduce((a,x)=>a+x.sec,0);
+  if(cap)await putC(id,wav(cap.chunks,cap.len,R.rate));
+  await putN(R.night);
+}
+
+function wav(chunks,len,rate){
+  let mx=0;for(const c of chunks)for(const v of c)mx=Math.max(mx,Math.abs(v));
+  const g=mx>0?Math.min(10,0.9/mx):1;
+  const b=new ArrayBuffer(44+len*2),v=new DataView(b);
+  const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+len*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,len*2,true);
+  let o=44,k=0;
+  for(const c of chunks)for(const x of c){if(k++>=len)break;v.setInt16(o,Math.max(-1,Math.min(1,x*g))*32767,true);o+=2}
+  return new Blob([b],{type:'audio/wav'});
+}
+
+function status(txt,bad){const s=$('#st');s.textContent=txt;s.style.color=bad?'var(--acc)':''}
+function ui(){
+  if(!R)return;
+  const t=Date.now(),e=Math.floor((t-R.night.start)/1000);
+  $('#el').textContent=Math.floor(e/3600)+':'+pad(Math.floor(e%3600/60));
+  const cur=R.ch?.ok?R.ch.ev.reduce((a,x)=>a+x.d,0):0;
+  $('#sn').textContent=dur(R.night.sec+cur);
+  $('#np').textContent=R.night.phases.length+(R.ch?.ok?1:0);
+  $('#nt').textContent=R.night.talks.length+(talking()?1:0);
+  $('#db').textContent=R.floor===null?'–':Math.max(0,Math.round(R.above||0));
+  $('#lvl').style.opacity=Math.min(1,Math.max(0,(R.above||0)/(S.thr*2)));
+  if(R.floor!==null&&R.ctx.state==='running'&&R.stream.active)status(talking()?'Sprechen erkannt':R.ch?.ok?'Schnarchen erkannt':R.ev||R.ch||R.tk?'Geräusch …':'Ruhig');
+  $('#clk').textContent=clock(t);
+}
+
+function dark(on){$('#dark').classList.toggle('on',on);if(on)ui()}
+$('#dark').onclick=()=>{dark(false);clearTimeout(R?.dimT);if(R)R.dimT=setTimeout(()=>dark(true),20000)};
+$('#dim').onclick=()=>dark(true);
+
+async function stop(){
+  if(!R)return;
+  clearInterval(R.iv);clearInterval(R.uv);clearTimeout(R.dimT);
+  if(R.ev){const e=R.ev;R.ev=null;e.e=Date.now();e.d=(e.e-e.s)/1000;onEvent(e)}
+  await endChain();await endTalk();
+  const n=R.night;n.end=Date.now();
+  pushBucket();
+  R.stream.getTracks().forEach(t=>t.stop());
+  R.ctx.close();R.wl?.release?.();
+  R=null;
+  await putN(n);
+  dark(false);openN(n.id);
+}
+
+$('#go').onclick=start;
+$('#stop').onclick=stop;
+window.addEventListener('pagehide',()=>{if(R)putN(R.night)});
+
+/* ---------- night summary ---------- */
+let N=null,IT=[],url=null,playing=null;
+async function openN(id){
+  N=await getN(id);if(!N)return home();
+  N.talks=N.talks||[];N.tk=N.tk||[];
+  IT=[...N.phases.map(p=>({...p,k:'s'})),...N.talks.map(p=>({...p,k:'t'}))].sort((a,b)=>a.s-b.s);
+  playing=null;
+  show('night');
+  const len=(N.end-N.start)/1000;
+  $('#nDate').textContent=day(N.start)+' · '+clock(N.start)+'–'+clock(N.end)+' Uhr';
+  $('#nHead').innerHTML=N.phases.length?`<b>${dur(N.sec)}</b> geschnarcht`:'Kein Schnarchen erkannt';
+  const inPh=N.phases.reduce((a,p)=>a+(p.e-p.s)/1000,0);
+  const tSec=N.talks.reduce((a,p)=>a+(p.e-p.s)/1000,0);
+  $('#nSub').textContent=`${dur(len)} aufgenommen · ${N.phases.length} Schnarchphasen über ${dur(inPh)} · ${(N.sec/len*100||0).toFixed(1).replace('.',',')} % der Nacht mit Schnarchgeräusch · `+(N.talks.length?`${N.talks.length}× im Schlaf gesprochen (${dur(tSec)})`:'nicht gesprochen');
+  drawTl();list();
+}
+function drawTl(){
+  const cv=$('#cv'),w=cv.clientWidth,h=130,dpr=devicePixelRatio||1;
+  cv.width=w*dpr;cv.height=h*dpr;
+  const c=cv.getContext('2d');c.scale(dpr,dpr);
+  const lv=N.lv,n=Math.max(1,lv.length),bw=w/n;
+  for(let i=0;i<lv.length;i++){
+    const y=Math.min(1,lv[i]/35)*104;
+    c.fillStyle=N.tk[i]?'#8fd3c1':N.sn[i]?'#ff7a59':'#5b4a6c';
+    c.fillRect(i*bw,108-y,Math.max(1,bw-.5),y+2);
+  }
+  const T=N.end-N.start,tl=$('#tl');
+  for(const b of tl.querySelectorAll('.ph'))b.remove();
+  tl.insertAdjacentHTML('beforeend',IT.map((p,i)=>`<button class="ph${p.k==='t'?' tk':''}" data-i="${i}" aria-label="${p.k==='t'?'Sprechen':'Schnarchen'} ${clock(p.s)}" style="left:${(p.s-N.start)/T*100}%;width:${(p.e-p.s)/T*100}%"></button>`).join(''));
+  const hs=[],d=new Date(N.start);d.setMinutes(0,0,0);
+  const step=T>6*3600e3?2:1;
+  for(let t=d.getTime()+3600e3;t<N.end;t+=3600e3*step)hs.push(`<span style="left:${(t-N.start)/T*100}%">${pad(new Date(t).getHours())}:00</span>`);
+  $('#hrs').innerHTML=hs.join('');
+}
+const R_ic='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',P_ic='<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>',D_ic='<svg viewBox="0 0 24 24"><path d="M11 4h2v9l3.5-3.5 1.4 1.4L12 16.8 6.1 10.9l1.4-1.4L11 13zM5 18h14v2H5z"/></svg>';
+function list(){
+  const box=$('#phases');
+  if(!IT.length){box.innerHTML='<p class="mut">In dieser Nacht wurde weder Schnarchen noch Sprechen erkannt. Falls doch: Empfindlichkeit senken, bei Schnarchen den Tieftonanteil, bei Sprechen die Sprecherkennung verringern.</p>';return}
+  box.innerHTML=IT.map((p,i)=>`<div class="pl${p.k==='t'?' tk':''}" id="pl${i}"><span class="t">${clock(p.s)}</span><div class="sp">`+
+    (p.k==='t'?`<span class="tag tk">Sprechen</span> <b>${dur((p.e-p.s)/1000)}</b><div class="sm mut">Sprechen im Schlaf · bis +${p.pk} dB</div>`
+              :`<span class="tag">Schnarchen</span> <b>${dur(p.sec)}</b><div class="sm mut">Phase ${dur((p.e-p.s)/1000)} · ${p.n} Atemzüge · bis +${p.pk} dB</div>`)+
+    `</div><button data-p="${i}" aria-label="Abspielen">${R_ic}</button><button data-dl="${i}" aria-label="Herunterladen">${D_ic}</button></div>`).join('');
+}
+async function play(i){
+  const au=$('#au'),p=IT[i];
+  for(const el of document.querySelectorAll('.sel'))el.classList.remove('sel');
+  if(playing===i&&!au.paused){au.pause();return}
+  const b=await getC(p.id);if(!b)return alertBox('Für diese Phase gibt es keine Aufnahme.');
+  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);
+  au.src=url;playing=i;
+  try{await au.play()}catch(e){}
+  $('#pl'+i).classList.add('sel');$('#pl'+i).scrollIntoView({block:'nearest',behavior:'smooth'});
+  document.querySelector(`.ph[data-i="${i}"]`)?.classList.add('sel');
+  setIcons();
+}
+function setIcons(){const au=$('#au');for(const b of document.querySelectorAll('[data-p]'))b.innerHTML=(+b.dataset.p===playing&&!au.paused)?P_ic:R_ic}
+$('#au').onplay=$('#au').onpause=$('#au').onended=setIcons;
+$('#phases').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.p)play(+b.dataset.p);
+  if(b.dataset.dl){const p=IT[+b.dataset.dl],bl=await getC(p.id);if(!bl)return;const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=(p.k==='t'?'Sprechen ':'Schnarchen ')+new Date(p.s).toLocaleDateString('de-DE')+' '+clock(p.s).replace(':','-')+'.wav';a.click()}
+};
+$('#tl').onclick=e=>{const b=e.target.closest('.ph');if(b)play(+b.dataset.i)};
+$('#back').onclick=()=>{$('#au').pause();home()};
+const ro=new ResizeObserver(()=>{if(N&&$('#night').classList.contains('on'))drawTl()});ro.observe($('#tl'));
+
+/* dialog */
+const dlg=$('#dlg');
+function alertBox(t){$('#dlgT').textContent=t;$('#dlgY').hidden=true;$('#dlgN').textContent='OK';dlg.showModal()}
+$('#dlgN').onclick=()=>dlg.close();
+$('#delN').onclick=()=>{$('#dlgT').textContent='Diese Nacht mit allen Aufnahmen löschen?';$('#dlgY').hidden=false;$('#dlgN').textContent='Abbrechen';dlg.showModal()};
+$('#dlgY').onclick=async()=>{dlg.close();$('#au').pause();for(const p of IT)await delC(p.id);await delN(N.id);N=null;home()};
+
+/* resume after crash: close unfinished nights */
+(async()=>{
+  const ns=await allN();
+  for(const n of ns)if(!n.end){n.end=n.start+n.lv.length*30000||n.start+1000;await putN(n)}
+  home();
+})();
+}
+</script>
+</body>
+</html>
